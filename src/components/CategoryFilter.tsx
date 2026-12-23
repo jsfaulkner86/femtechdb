@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Button } from '@/components/ui/button';
 import { FemtechCategory, categoryLabels } from '@/types/company';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -31,7 +34,9 @@ import {
   Target,
   Egg,
   Calendar,
-  FlaskConical
+  FlaskConical,
+  Check,
+  ChevronsUpDown
 } from 'lucide-react';
 
 const categoryIcons: Record<FemtechCategory, React.ElementType> = {
@@ -107,6 +112,7 @@ interface CategoryFilterProps {
 
 export function CategoryFilter({ selectedCategory, onCategoryChange }: CategoryFilterProps) {
   const { t } = useLanguage();
+  const [open, setOpen] = useState(false);
   const categories: (FemtechCategory | 'all')[] = [
     'all',
     'fertility',
@@ -139,36 +145,54 @@ export function CategoryFilter({ selectedCategory, onCategoryChange }: CategoryF
     'conferences',
   ];
 
+  const SelectedIcon = selectedCategory === 'all' ? Stethoscope : categoryIcons[selectedCategory];
+  const selectedLabel = selectedCategory === 'all' ? t('All Categories') : t(categoryLabels[selectedCategory]);
+
   return (
-    <div className="pt-0 pb-6">
-      <div className="container mx-auto px-4">
-        <div className="flex flex-wrap gap-2 justify-center">
-          {categories.map((category) => {
-            const Icon = category === 'all' ? Stethoscope : categoryIcons[category];
-            const isSelected = selectedCategory === category;
-            const iconColor = categoryIconColors[category];
-            
-            return (
-              <Button
-                key={category}
-                variant={isSelected ? "default" : "outline"}
-                size="sm"
-                onClick={() => onCategoryChange(category)}
-                className={`
-                  rounded-full px-4 transition-all duration-200
-                  ${isSelected 
-                    ? 'bg-lavender text-foreground shadow-md border-lavender hover:bg-lavender/90' 
-                    : 'hover:bg-blush hover:border-lavender/50'
-                  }
-                `}
-              >
-                <Icon className={`mr-2 h-4 w-4 ${isSelected ? 'text-foreground' : iconColor}`} />
-                {category === 'all' ? t('All Categories') : t(categoryLabels[category])}
-              </Button>
-            );
-          })}
-        </div>
-      </div>
-    </div>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          role="combobox"
+          aria-expanded={open}
+          aria-label={`${t('Category')}: ${selectedLabel}`}
+          className="h-14 w-full justify-between gap-2 rounded-2xl border-2 bg-card px-4 text-base text-foreground shadow-md hover:bg-muted sm:w-64"
+        >
+          <SelectedIcon className="h-5 w-5 shrink-0 text-accent" />
+          <span className="truncate">{selectedLabel}</span>
+          <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] min-w-64 max-w-[calc(100vw-2rem)] p-0">
+        <Command>
+          <CommandInput placeholder={t('Search categories...')} aria-label={t('Search categories')} />
+          <CommandList>
+            <CommandEmpty>{t('No categories found.')}</CommandEmpty>
+            <CommandGroup>
+              {categories.map((category) => {
+                const Icon = category === 'all' ? Stethoscope : categoryIcons[category];
+                const label = category === 'all' ? t('All Categories') : t(categoryLabels[category]);
+                return (
+                  <CommandItem
+                    key={category}
+                    value={category}
+                    keywords={[label, category === 'all' ? 'All Categories' : categoryLabels[category]]}
+                    onSelect={() => {
+                      onCategoryChange(category);
+                      setOpen(false);
+                    }}
+                    className="gap-2 py-3"
+                  >
+                    <Icon className={`h-4 w-4 shrink-0 ${categoryIconColors[category]}`} />
+                    <span className="flex-1">{label}</span>
+                    {selectedCategory === category && <Check className="h-4 w-4" />}
+                  </CommandItem>
+                );
+              })}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }

@@ -98,17 +98,18 @@ const Index = () => {
         <HeroSection 
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
+          categoryFilter={
+            <CategoryFilter
+              selectedCategory={selectedCategory}
+              onCategoryChange={setSelectedCategory}
+            />
+          }
         />
 
         {/* Database Stats - shows freshness and verification info */}
         <div className="container mx-auto px-4 -mt-6 mb-6 relative z-10">
           <DatabaseStats />
         </div>
-
-        <CategoryFilter
-          selectedCategory={selectedCategory}
-          onCategoryChange={setSelectedCategory}
-        />
 
         <GeographicFilter
           filters={geoFilters}
