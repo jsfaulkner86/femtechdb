@@ -472,6 +472,7 @@ export type Database = {
         | "pcos"
         | "conferences"
         | "preconception_care"
+        | "rd_centers"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -637,6 +638,7 @@ export const Constants = {
         "pcos",
         "conferences",
         "preconception_care",
+        "rd_centers",
       ],
     },
   },

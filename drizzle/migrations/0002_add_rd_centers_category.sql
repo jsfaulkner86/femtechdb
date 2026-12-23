@@ -1,0 +1,1 @@
+ALTER TYPE public.femtech_category ADD VALUE IF NOT EXISTS 'rd_centers';

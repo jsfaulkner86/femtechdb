@@ -30,7 +30,8 @@ import {
   Dna,
   Target,
   Egg,
-  Calendar
+  Calendar,
+  FlaskConical
 } from 'lucide-react';
 
 const categoryIcons: Record<FemtechCategory, React.ElementType> = {
@@ -47,6 +48,7 @@ const categoryIcons: Record<FemtechCategory, React.ElementType> = {
   telehealth: Video,
   precision_medicine_ai: Cpu,
   investors: TrendingUp,
+  rd_centers: FlaskConical,
   resources_community: Users,
   reproductive_health: Sprout,
   maternal_health: Dna,
@@ -80,6 +82,7 @@ const categoryIconColors: Record<FemtechCategory | 'all', string> = {
   telehealth: 'text-blue-500',
   precision_medicine_ai: 'text-fuchsia-500',
   investors: 'text-green-600',
+  rd_centers: 'text-teal',
   resources_community: 'text-violet-500',
   reproductive_health: 'text-pink-400',
   maternal_health: 'text-orange-400',
@@ -131,6 +134,7 @@ export function CategoryFilter({ selectedCategory, onCategoryChange }: CategoryF
     'mobile_apps',
     'pcos',
     'investors',
+    'rd_centers',
     'resources_community',
     'conferences',
   ];

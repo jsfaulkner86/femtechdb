@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useCompanyCount } from '@/hooks/useCompanies';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { categoryLabels } from '@/types/company';
 import faulknerIcon from '@/assets/faulkner-group-icon.png.asset.json';
 
 interface HeroSectionProps {
@@ -89,7 +90,7 @@ export const HeroSection = memo(function HeroSection({
             </div>
             <div className="h-8 w-px bg-border" />
             <div className="text-center">
-              <span className="block text-2xl font-bold text-foreground">27</span>
+              <span className="block text-2xl font-bold text-foreground">{Object.keys(categoryLabels).filter(category => category !== 'other').length}</span>
               <span className="text-muted-foreground">{t('Categories')}</span>
             </div>
             <div className="h-8 w-px bg-border" />

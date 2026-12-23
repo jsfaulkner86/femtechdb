@@ -29,6 +29,7 @@ export type FemtechCategory =
   | 'telehealth'
   | 'precision_medicine_ai'
   | 'investors'
+  | 'rd_centers'
   | 'resources_community'
   | 'reproductive_health'
   | 'maternal_health'
@@ -119,6 +120,7 @@ export const categoryLabels: Record<FemtechCategory, string> = {
   telehealth: 'Telehealth',
   precision_medicine_ai: 'Precision Medicine & AI',
   investors: 'Investors & Funds',
+  rd_centers: 'R&D Centers',
   resources_community: 'Resources & Community',
   reproductive_health: 'Reproductive Health',
   maternal_health: 'Maternal Health',
@@ -150,6 +152,7 @@ export const categoryColors: Record<FemtechCategory, string> = {
   telehealth: 'bg-teal text-primary-foreground',
   precision_medicine_ai: 'bg-primary text-primary-foreground',
   investors: 'bg-primary text-primary-foreground',
+  rd_centers: 'bg-teal text-primary-foreground',
   resources_community: 'bg-accent text-accent-foreground',
   reproductive_health: 'bg-coral text-primary-foreground',
   maternal_health: 'bg-salmon text-primary-foreground',
