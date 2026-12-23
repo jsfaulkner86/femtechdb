@@ -210,8 +210,12 @@ Be concise and natural in ${langName}.`,
           }));
 
           if (rows.length > 0) {
+            // Write in a fixed order and skip rows another visitor already cached:
+            // concurrent requests then never wait on, or deadlock over, the same rows.
+            rows.sort((a, b) => (a.source_text < b.source_text ? -1 : a.source_text > b.source_text ? 1 : 0));
             const { error: cacheError } = await supabase.from("translations").upsert(rows, {
               onConflict: "source_text,language_code",
+              ignoreDuplicates: true,
             });
             if (cacheError) console.error("Translation cache write failed:", cacheError);
           }
