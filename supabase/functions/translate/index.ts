@@ -121,7 +121,7 @@ serve(async (req) => {
               role: "system",
               content: `You are a professional translator. Translate the following numbered texts from English to ${langName}. 
 Context: These are ${safeContext} for a women's health technology (femtech) directory website.
-Return ONLY a JSON object where keys are the original English texts and values are the ${langName} translations.
+Return one item per numbered text: "n" is the number of the text and "translation" is its ${langName} translation. Return every number exactly once.
 Keep brand names, company names, URLs, and technical terms unchanged.
 Be concise and natural in ${langName}.`,
             },
@@ -135,14 +135,22 @@ Be concise and natural in ${langName}.`,
               type: "function",
               function: {
                 name: "return_translations",
-                description: "Return the translations as a JSON mapping",
+                description: "Return the translation of each numbered text",
                 parameters: {
                   type: "object",
                   properties: {
                     translations: {
-                      type: "object",
-                      description: "Object mapping original English text to translated text",
-                      additionalProperties: { type: "string" },
+                      type: "array",
+                      description: "One entry per numbered input text",
+                      items: {
+                        type: "object",
+                        properties: {
+                          n: { type: "integer", description: "Number of the input text" },
+                          translation: { type: "string", description: "Translated text" },
+                        },
+                        required: ["n", "translation"],
+                        additionalProperties: false,
+                      },
                     },
                   },
                   required: ["translations"],
@@ -181,24 +189,35 @@ Be concise and natural in ${langName}.`,
       if (toolCall?.function?.arguments) {
         try {
           const parsed = JSON.parse(toolCall.function.arguments);
-          const translations = parsed.translations || parsed;
+          const items: unknown[] = Array.isArray(parsed.translations) ? parsed.translations : [];
 
-          // Cache translations in DB
-          const rows = Object.entries(translations).map(([source, translated]) => ({
+          // Match each result to the text we sent by its number, never by the
+          // English text the model echoes back (it often alters it).
+          const resolved: Record<string, string> = {};
+          for (const item of items) {
+            const { n, translation } = (item ?? {}) as { n?: unknown; translation?: unknown };
+            if (typeof n !== "number" || !Number.isInteger(n) || n < 1 || n > batch.length) continue;
+            if (typeof translation !== "string" || !translation.trim()) continue;
+            resolved[batch[n - 1]] = translation;
+          }
+
+          // Cache under the exact text the site asks for, so the next visitor is served from the cache
+          const rows = Object.entries(resolved).map(([source, translated]) => ({
             source_text: source,
             language_code: language,
-            translated_text: translated as string,
+            translated_text: translated,
             context: safeContext,
           }));
 
           if (rows.length > 0) {
-            await supabase.from("translations").upsert(rows, {
+            const { error: cacheError } = await supabase.from("translations").upsert(rows, {
               onConflict: "source_text,language_code",
             });
+            if (cacheError) console.error("Translation cache write failed:", cacheError);
           }
 
-          Object.entries(translations).forEach(([source, translated]) => {
-            allTranslated[source] = translated as string;
+          batch.forEach((source: string) => {
+            allTranslated[source] = resolved[source] ?? source;
           });
         } catch (parseErr) {
           console.error("Parse error:", parseErr);

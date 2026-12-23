@@ -35,6 +35,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [isTranslating, setIsTranslating] = useState(false);
   const pendingTexts = useRef<Set<string>>(new Set());
   const batchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Texts already sent for translation in the current language, so a text
+  // that comes back untranslated is never requested again on every render.
+  const requestedTexts = useRef<Set<string>>(new Set());
 
   const setLanguage = useCallback((lang: LanguageCode) => {
     setLanguageState(lang);
@@ -86,15 +89,18 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   // Auto-batch: collect texts and translate in batches
   const queueTranslation = useCallback((text: string) => {
     if (language === 'en' || translations[text] || !text.trim()) return;
-    
+    if (requestedTexts.current.has(text)) return;
+
+    requestedTexts.current.add(text);
     pendingTexts.current.add(text);
     
     if (batchTimer.current) clearTimeout(batchTimer.current);
     batchTimer.current = setTimeout(() => {
       const batch = Array.from(pendingTexts.current);
       pendingTexts.current.clear();
-      if (batch.length > 0) {
-        fetchTranslations(batch);
+      // The translation service accepts at most 50 texts per request
+      for (let i = 0; i < batch.length; i += 50) {
+        fetchTranslations(batch.slice(i, i + 50));
       }
     }, 100);
   }, [language, translations, fetchTranslations]);
@@ -117,6 +123,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       setTranslations({});
       pendingTexts.current.clear();
     }
+    requestedTexts.current.clear();
   }, [language]);
 
   return (

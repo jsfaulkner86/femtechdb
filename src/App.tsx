@@ -17,7 +17,16 @@ const ForPatients = lazy(() => import("./pages/ForPatients"));
 const FertilityCompanies = lazy(() => import("./pages/FertilityCompanies"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
-const queryClient = new QueryClient();
+// Directory data changes about once a day, so keep it for a few minutes
+// instead of re-downloading it every time the visitor returns to the tab.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 const PageFallback = () => (
   <div className="min-h-screen flex items-center justify-center">

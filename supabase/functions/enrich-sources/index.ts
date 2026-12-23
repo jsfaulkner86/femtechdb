@@ -59,7 +59,27 @@ Deno.serve(async (req) => {
     // Auth: cron secret OR authenticated admin. The public anon key is NOT accepted.
     const cronSecret = Deno.env.get('CRON_SECRET_KEY');
     const providedCronSecret = req.headers.get('X-Cron-Secret');
-    const isCronCall = !!cronSecret && providedCronSecret === cronSecret;
+    // Read the body once: it carries the scheduler's one-time token and the batch size
+    let requestBody: { batchSize?: unknown; cron_token?: unknown } = {};
+    try {
+      requestBody = await req.json();
+    } catch {
+      // No body or invalid JSON - use defaults
+    }
+
+    // One-time scheduler tokens are consumed atomically and expire after five minutes
+    let hasValidSchedulerToken = false;
+    if (typeof requestBody.cron_token === 'string') {
+      const schedulerClient = createClient(supabaseUrl, supabaseServiceKey);
+      const { data: tokenAccepted, error: tokenError } = await schedulerClient.rpc(
+        'consume_cron_invocation_token',
+        { _token: requestBody.cron_token },
+      );
+      if (tokenError) console.error('Scheduler token validation failed:', tokenError);
+      hasValidSchedulerToken = tokenAccepted === true;
+    }
+
+    const isCronCall = hasValidSchedulerToken || (!!cronSecret && providedCronSecret === cronSecret);
 
     if (!isCronCall) {
       const authHeader = req.headers.get('Authorization');
@@ -107,8 +127,8 @@ Deno.serve(async (req) => {
 
     // Parse and validate request body
     let batchSize = 20;
-    try {
-      const body = await req.json();
+    {
+      const body = requestBody;
       if (body.batchSize !== undefined) {
         if (typeof body.batchSize !== 'number' || !Number.isInteger(body.batchSize)) {
           return new Response(
@@ -118,8 +138,6 @@ Deno.serve(async (req) => {
         }
         batchSize = Math.max(1, Math.min(body.batchSize, 50));
       }
-    } catch {
-      // No body or invalid JSON - use defaults
     }
 
     // Get companies without sources
