@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.1"
   }
   public: {
     Tables: {
@@ -38,6 +38,7 @@ export type Database = {
           updated_at: string
           website_url: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: Database["public"]["Enums"]["femtech_category"]
           claimed_by?: string | null
@@ -93,6 +94,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           category: Database["public"]["Enums"]["femtech_category"]
           company_id: string
@@ -142,6 +144,7 @@ export type Database = {
           submitter_email: string | null
           website_url: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           category: string
@@ -174,6 +177,7 @@ export type Database = {
           expires_at: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string
@@ -198,6 +202,7 @@ export type Database = {
           user_email: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           company_id: string
@@ -253,6 +258,7 @@ export type Database = {
           success: boolean
           summary: Json | null
         }
+        ComputedFields: never
         Insert: {
           executed_at?: string
           executed_by?: string | null
@@ -280,6 +286,7 @@ export type Database = {
           source_text: string
           translated_text: string
         }
+        ComputedFields: never
         Insert: {
           context?: string | null
           created_at?: string
@@ -305,6 +312,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -344,6 +352,7 @@ export type Database = {
           updated_at: string | null
           website_url: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: Database["public"]["Enums"]["femtech_category"] | null
           commercialization_phase?:
@@ -394,6 +403,7 @@ export type Database = {
         Row: {
           id: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
         }
@@ -408,8 +418,14 @@ export type Database = {
         Args: { _token: string }
         Returns: boolean
       }
-      get_last_cron_update: { Args: never; Returns: string }
-      get_non_conference_company_count: { Args: never; Returns: number }
+      get_last_cron_update: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      get_non_conference_company_count: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
