@@ -18,21 +18,21 @@ const geoUrl = 'https://cdn.jsdelivr.net/npm/visionscarto-world-atlas@0.1.0/worl
 
 // Pre-defined static styles to avoid recreating objects on each render
 const geoStyleDefault = {
-  fill: 'hsl(var(--muted) / 0.3)',
-  stroke: 'hsl(var(--border) / 0.5)',
-  strokeWidth: 0.5,
+  fill: 'hsl(var(--muted-foreground) / 0.25)',
+  stroke: 'hsl(var(--muted-foreground) / 0.65)',
+  strokeWidth: 0.75,
   outline: 'none',
   cursor: 'default',
 };
 
 const geoStyleDefaultWithCompanies = {
   ...geoStyleDefault,
-  fill: 'hsl(var(--accent) / 0.15)',
+  fill: 'hsl(var(--accent) / 0.35)',
   cursor: 'pointer',
 };
 
 const geoStyleHover = {
-  fill: 'hsl(var(--muted) / 0.4)',
+  fill: 'hsl(var(--muted-foreground) / 0.35)',
   stroke: 'hsl(var(--accent))',
   strokeWidth: 1,
   outline: 'none',
@@ -41,7 +41,7 @@ const geoStyleHover = {
 
 const geoStyleHoverWithCompanies = {
   ...geoStyleHover,
-  fill: 'hsl(var(--accent) / 0.35)',
+  fill: 'hsl(var(--accent) / 0.5)',
   cursor: 'pointer',
 };
 
