@@ -16,8 +16,87 @@ interface UrlCheckResult {
   error?: string;
 }
 
+// --- Outbound request guard -------------------------------------------------
+// Company URLs can be written by founders, so they are untrusted: only plain
+// public web addresses may be requested from the server.
+function isPrivateIPv4(ip: string): boolean {
+  const p = ip.split('.').map(Number);
+  if (p.length !== 4 || p.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return true;
+  const [a, b] = p;
+  return (
+    a === 0 || a === 10 || a === 127 ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 192 && b === 0) ||
+    (a === 198 && (b === 18 || b === 19)) ||
+    a >= 224
+  );
+}
+
+function isPrivateIPv6(ip: string): boolean {
+  const v = ip.toLowerCase();
+  if (v === '::' || v === '::1') return true;
+  const mapped = v.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+  if (mapped) return isPrivateIPv4(mapped[1]);
+  return (
+    v.startsWith('::ffff:') || v.startsWith('64:ff9b:') ||
+    v.startsWith('fc') || v.startsWith('fd') ||
+    /^fe[89ab]/.test(v) || v.startsWith('ff')
+  );
+}
+
+async function getUnsafeUrlReason(rawUrl: string): Promise<string | null> {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return 'Not a valid URL';
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return 'Only http and https URLs are checked';
+  if (parsed.username || parsed.password) return 'URLs with credentials are not checked';
+  if (parsed.port && parsed.port !== '80' && parsed.port !== '443') return 'Only standard web ports are checked';
+
+  const host = parsed.hostname.toLowerCase().replace(/\.$/, '');
+  // IP literals (v4, v6, decimal/hex forms) are never company websites
+  if (host.startsWith('[') || host.includes(':') || /^[0-9.]+$/.test(host) || /^0x/.test(host)) {
+    return 'IP addresses are not checked';
+  }
+  if (
+    !host.includes('.') || host === 'localhost' ||
+    /\.(local|localhost|internal|lan|home|corp|intranet|test|invalid|example)$/.test(host)
+  ) {
+    return 'Internal host names are not checked';
+  }
+
+  // Refuse names that resolve to private, loopback, link-local or metadata addresses
+  let resolvedAny = false;
+  for (const type of ['A', 'AAAA'] as const) {
+    let addresses: string[] = [];
+    try {
+      addresses = await Deno.resolveDns(host, type);
+    } catch {
+      continue; // no record of this type
+    }
+    for (const address of addresses) {
+      resolvedAny = true;
+      if (type === 'A' ? isPrivateIPv4(address) : isPrivateIPv6(address)) {
+        return 'Host resolves to a non-public address';
+      }
+    }
+  }
+  if (!resolvedAny) return 'Host name could not be resolved';
+  return null;
+}
+
 async function checkUrl(url: string): Promise<{ status: string; statusCode?: number; redirectUrl?: string; error?: string }> {
   try {
+    const unsafeReason = await getUnsafeUrlReason(url);
+    if (unsafeReason) {
+      return { status: 'error', error: unsafeReason };
+    }
+
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
     

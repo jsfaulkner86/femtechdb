@@ -54,6 +54,8 @@ export function ClaimCompanyDialog({ open, onOpenChange }: ClaimCompanyDialogPro
       companyId: '',
       email: user?.email || '',
     },
+    // The claim is always made with the signed-in account's email
+    values: { companyId: selectedCompany?.id ?? '', email: user?.email || '' },
   });
 
   const handleSelectCompany = (company: Company) => {
@@ -205,15 +207,19 @@ export function ClaimCompanyDialog({ open, onOpenChange }: ClaimCompanyDialogPro
                           type="email"
                           placeholder="you@company.com"
                           {...field}
+                          readOnly
+                          aria-readonly="true"
+                          className="bg-muted"
                         />
                       </FormControl>
                       <FormDescription>
                         {getExpectedDomain(selectedCompany) ? (
                           <>
-                            Use your <span className="font-medium">@{getExpectedDomain(selectedCompany)}</span> email for instant verification
+                            Claims use the email of the account you are signed in with. Sign in with your{' '}
+                            <span className="font-medium">@{getExpectedDomain(selectedCompany)}</span> email for instant verification
                           </>
                         ) : (
-                          'Claims will be reviewed by an admin'
+                          'Claims use the email of the account you are signed in with and will be reviewed by an admin'
                         )}
                       </FormDescription>
                       <FormMessage />

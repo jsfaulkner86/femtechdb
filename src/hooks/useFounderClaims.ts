@@ -89,7 +89,8 @@ export function useSubmitClaim() {
         .insert({
           company_id: companyId,
           user_id: user.id,
-          user_email: userEmail,
+          // The backend always records the signed-in account's email, whatever is sent here
+          user_email: user.email ?? userEmail,
         })
         .select()
         .single();
