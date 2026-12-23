@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Shield, RefreshCw, Database } from 'lucide-react';
+import { RefreshCw, Database } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useCompanyCount } from '@/hooks/useCompanies';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -15,15 +15,8 @@ export function DatabaseStats() {
       // Timestamp of the last successful daily cron refresh
       const { data: lastCronUpdate } = await supabase.rpc('get_last_cron_update');
 
-      // Get verified count
-      const { count: verifiedCount } = await supabase
-        .from('companies')
-        .select('id', { count: 'exact', head: true })
-        .eq('is_verified', true);
-
       return {
         lastUpdated: lastCronUpdate as string | null,
-        verifiedCount: verifiedCount ?? 0,
       };
     },
     staleTime: 1000 * 60 * 5,
@@ -37,15 +30,6 @@ export function DatabaseStats() {
         <Database className="h-4 w-4 text-primary" />
           <span className="text-muted-foreground">
           <span className="font-semibold text-foreground">{companyCount}</span> {t('companies')}
-        </span>
-      </div>
-      
-      <div className="h-4 w-px bg-border" />
-      
-      <div className="flex items-center gap-2 text-sm">
-        <Shield className="h-4 w-4 text-sage" />
-        <span className="text-muted-foreground">
-          <span className="font-semibold text-foreground">{stats.verifiedCount}</span> {t('verified')}
         </span>
       </div>
       
