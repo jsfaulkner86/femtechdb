@@ -29,6 +29,13 @@
       "when": 1797992120544,
       "tag": "0003_drop_unused_duplicate_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797992168903,
+      "tag": "0004_single_daily_company_update_job",
+      "breakpoints": true
     }
   ]
 }
